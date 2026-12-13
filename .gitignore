@@ -1,0 +1,35 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables
+.env
+.env.*
+
+# Generated runtime exports & reports (Question 1)
+RF_Classification_Report_*.xlsx
+RF_Test_Predictions.csv
+RF_Executive_Report.html
+*.xlsx
+*.xls
+
+# Keep core dataset, ignore uploaded temp CSVs
+data/*.csv
+!data/healthcare_dataset.csv
+
+# IDE & OS files (VS Code & Windows)
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log

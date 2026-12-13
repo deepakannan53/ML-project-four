@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RF.ENGINE // Nothing OS Classification Lab (v2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --bg-canvas: #F4F4F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EAEAEF;
+      --text-primary: #111113;
+      --text-secondary: #52525B;
+      --border-main: #18181B;
+      --border-light: #D4D4D8;
+      --accent-red: #D71921;
+      --accent-red-soft: rgba(215, 25, 33, 0.10);
+      --dot-color: rgba(17, 17, 19, 0.08);
+      --shadow-solid: #18181B;
+      --shadow-soft: rgba(24, 24, 27, 0.08);
+      --svg-card-bg: #FFFFFF;
+      --svg-stroke: #111113;
+      --svg-muted: #52525B;
+      --svg-dark-box: #111113;
+      --svg-dark-text: #FFFFFF;
+      --pill-match-bg: #DCFCE7;
+      --pill-match-fg: #166534;
+      --pill-miss-bg: #FEE2E2;
+      --pill-miss-fg: #991B1B;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #09090B;
+      --bg-surface: #121215;
+      --bg-subtle: #1E1E24;
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --border-main: #3F3F46;
+      --border-light: #27272A;
+      --accent-red: #FF2A32;
+      --accent-red-soft: rgba(255, 42, 50, 0.16);
+      --dot-color: rgba(255, 255, 255, 0.08);
+      --shadow-solid: #000000;
+      --shadow-soft: rgba(0, 0, 0, 0.45);
+      --svg-card-bg: #18181B;
+      --svg-stroke: #E4E4E7;
+      --svg-muted: #A1A1AA;
+      --svg-dark-box: #27272A;
+      --svg-dark-text: #FFFFFF;
+      --pill-match-bg: rgba(22, 101, 52, 0.25);
+      --pill-match-fg: #4ADE80;
+      --pill-miss-bg: rgba(153, 27, 27, 0.28);
+      --pill-miss-fg: #F87171;
+    }
+
+    :root {
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Responsive App Shell */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: clamp(12px, 2.2vw, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 4px 4px 0px var(--shadow-solid);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nothing-dot-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .nothing-dot-badge::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-red);
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: clamp(15px, 2vw, 20px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      transform: translateY(-1px);
+    }
+    .btn-accent {
+      background: var(--accent-red);
+      border-color: var(--border-main);
+      color: #FFF;
+    }
+    .btn-accent:hover {
+      background: #B01219;
+      color: #FFF;
+    }
+
+    /* Theme Switcher Pill Control */
+    .theme-switch-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-canvas);
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+    .theme-opt {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .theme-opt.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    /* ===================================================================== */
+    /* BIG NOTHING OS LIVE TIME & DATE HERO WIDGET */
+    /* ===================================================================== */
+    .clock-widget {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 2.5vw, 28px) clamp(20px, 3vw, 34px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 4px 4px 0px var(--shadow-solid);
+      position: relative;
+      overflow: hidden;
+    }
+    .clock-widget::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+      background-size: 10px 10px;
+      pointer-events: none;
+    }
+    .clock-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .clock-status-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+    }
+    .live-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      box-shadow: 0 0 0 0 rgba(215, 25, 33, 0.7);
+      animation: liveBeep 1.5s infinite;
+    }
+    @keyframes liveBeep {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(215, 25, 33, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(215, 25, 33, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(215, 25, 33, 0); }
+    }
+    .big-time-display {
+      font-family: var(--font-mono);
+      font-size: clamp(36px, 5.8vw, 66px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .big-seconds {
+      color: var(--accent-red);
+      font-size: clamp(26px, 4.2vw, 48px);
+    }
+    .big-ampm {
+      font-size: clamp(14px, 1.8vw, 20px);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .clock-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .clock-right { align-items: flex-start; text-align: left; }
+    }
+    .big-date-display {
+      font-family: var(--font-mono);
+      font-size: clamp(18px, 2.4vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+    .day-pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .day-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      background: var(--bg-canvas);
+    }
+    .day-chip.today {
+      background: var(--accent-red);
+      color: #FFF;
+      border-color: var(--border-main);
+    }
+
+    /* Navigation Tabs */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      min-width: 145px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .tab-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--border-main);
+    }
+    .tab-num {
+      color: var(--accent-red);
+      margin-right: 4px;
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    /* Concept Explainer Banner + Visual SVG Architecture Diagram inside EVERY tab */
+    .concept-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 920px) {
+      .concept-card { grid-template-columns: 1fr; }
+    }
+
+    .concept-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-red-soft);
+      color: var(--accent-red);
+      border: 1px solid var(--accent-red);
+      margin-bottom: 10px;
+    }
+    .concept-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+    .concept-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .concept-bullets {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .concept-bullets li {
+      font-size: 12.5px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+    }
+
+    .diagram-box {
+      background: var(--bg-canvas);
+      border: 1.5px dashed var(--border-main);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 170px;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Responsive Bento Grid & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 3px 3px 0px var(--shadow-soft);
+    }
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-red);
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      margin: 6px 0 2px;
+      letter-spacing: -1px;
+    }
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+      gap: 18px;
+    }
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 10px;
+    }
+    .chart-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .chart-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-main);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 270px;
+    }
+
+    /* Controls & Forms */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .field-input, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-canvas);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1.5px solid var(--border-main);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--bg-surface);
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    tr:hover td { background: var(--bg-canvas); }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+    }
+    .pill-match { background: var(--pill-match-bg); color: var(--pill-match-fg); border: 1px solid var(--pill-match-fg); }
+    .pill-miss { background: var(--pill-miss-bg); color: var(--pill-miss-fg); border: 1px solid var(--pill-miss-fg); }
+
+    /* Confusion Matrix Visual Grid */
+    .cm-table th, .cm-table td {
+      text-align: center;
+      padding: 14px;
+      font-family: var(--font-mono);
+    }
+    .cm-diag {
+      background: var(--accent-red-soft) !important;
+      color: var(--accent-red);
+      font-weight: 700;
+      border: 1.5px solid var(--accent-red);
+    }
+
+    /* Loading Overlay */
+    .loader-bar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent-red);
+      z-index: 9999;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  </style>
+</head>
+<body>
+<div class="loader-bar" id="loaderBar"></div>
+
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="nothing-dot-badge">RF</div>
+      <div>
+        <div class="brand-title">RF.CLASSIFIER // STUDIO (2.0)</div>
+        <div class="brand-sub" id="activeDatasetLabel">LOADING KAGGLE DATASET...</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- LIGHT / DARK MODE THEME SETTING -->
+      <div class="theme-switch-pill" role="group" aria-label="Theme Mode">
+        <button type="button" class="theme-opt active" id="btnThemeLight" onclick="setTheme('light')">☀ LIGHT</button>
+        <button type="button" class="theme-opt" id="btnThemeDark" onclick="setTheme('dark')">☾ DARK</button>
+      </div>
+
+      <label class="btn" for="csvUploadInput" title="Upload any Kaggle CSV dataset">
+        <span>+ UPLOAD KAGGLE CSV</span>
+      </label>
+      <input type="file" id="csvUploadInput" accept=".csv" style="display:none;" />
+
+      <a href="/download/excel" class="btn btn-accent">↓ EXCEL (.XLSX)</a>
+      <a href="/download/html_report" class="btn">↓ REPORT (.HTML)</a>
+      <a href="/download/predictions_csv" class="btn">↓ PREDICTIONS (.CSV)</a>
+    </div>
+  </header>
+
+  <!-- BIG LIVE TIME (WITH SECONDS) & DATE WIDGET -->
+  <section class="clock-widget" aria-label="Live System Clock and Calendar">
+    <div class="clock-left">
+      <div class="clock-status-row">
+        <span class="live-pulse-dot"></span>
+        <span>LIVE TELEMETRY CLOCK // LOCAL SYSTEM TIME</span>
+      </div>
+      <div class="big-time-display">
+        <span id="clockHoursMins">--:--</span><span class="big-seconds" id="clockSeconds">:--</span>
+        <span class="big-ampm" id="clockAmPm">--</span>
+      </div>
+    </div>
+
+    <div class="clock-right">
+      <div class="big-date-display" id="clockFullDate">LOADING DATE...</div>
+      <div class="day-pill-strip" id="dayPillStrip">
+        <span class="day-chip" data-day="0">SUN</span>
+        <span class="day-chip" data-day="1">MON</span>
+        <span class="day-chip" data-day="2">TUE</span>
+        <span class="day-chip" data-day="3">WED</span>
+        <span class="day-chip" data-day="4">THU</span>
+        <span class="day-chip" data-day="5">FRI</span>
+        <span class="day-chip" data-day="6">SAT</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="nav-strip" role="tablist">
+    <button class="tab-btn active" data-tab="tab-overview"><span class="tab-num">01</span>OVERALL DASHBOARD</button>
+    <button class="tab-btn" data-tab="tab-data"><span class="tab-num">02</span>DATASET &amp; PREPROCESSING</button>
+    <button class="tab-btn" data-tab="tab-model"><span class="tab-num">03</span>RANDOM FOREST &amp; SPLIT</button>
+    <button class="tab-btn" data-tab="tab-eval"><span class="tab-num">04</span>EVALUATION &amp; MATRIX</button>
+    <button class="tab-btn" data-tab="tab-predict"><span class="tab-num">05</span>PREDICTIONS &amp; SIMULATOR</button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 01: OVERALL DASHBOARD -->
+  <!-- ===================================================================== -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="concept-card">
+      <div>
+        <span class="concept-tag">CONCEPT 01 // END-TO-END ML PIPELINE</span>
+        <h2 class="concept-title">Supervisory Classification &amp; Ensemble Architecture</h2>
+        <p class="concept-desc">
+          Supervised classification maps structured patient/record attributes (<strong>Input Features X</strong>) to discrete clinical outcomes (<strong>Target Variable y</strong>). Instead of relying on a single fragile decision tree, a <strong>Random Forest</strong> aggregates predictions across dozens of randomized trees via majority voting.
+        </p>
+        <ul class="concept-bullets">
+          <li><strong>Task 1-2:</strong> Ingestion, schema audit &amp; cleaning</li>
+          <li><strong>Task 3:</strong> Stratified Train / Test partitioning</li>
+          <li><strong>Task 4-5:</strong> Bagging ensemble fit &amp; inference</li>
+          <li><strong>Task 6-7:</strong> Accuracy, Confusion Matrix &amp; charts</li>
+        </ul>
+      </div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 130" width="100%" height="130">
+          <rect x="8" y="38" width="84" height="54" rx="10" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+          <text x="50" y="62" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">KAGGLE CSV</text>
+          <text x="50" y="77" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">X &amp; y Split</text>
+
+          <line x1="92" y1="65" x2="118" y2="65" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+
+          <rect x="118" y="38" width="88" height="54" rx="10" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+          <text x="162" y="62" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">PREPROCESS</text>
+          <text x="162" y="77" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">Encode + Split</text>
+
+          <line x1="206" y1="65" x2="232" y2="65" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+
+          <rect x="232" y="28" width="90" height="74" rx="12" fill="var(--svg-dark-box)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+          <circle cx="310" cy="40" r="4" fill="var(--accent-red)"/>
+          <text x="277" y="62" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-dark-text)">RF FOREST</text>
+          <text x="277" y="78" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#D4D4D8">N-Tree Vote</text>
+
+          <line x1="322" y1="65" x2="346" y2="65" stroke="var(--accent-red)" stroke-width="2"/>
+
+          <rect x="346" y="38" width="66" height="54" rx="10" fill="var(--svg-card-bg)" stroke="var(--accent-red)" stroke-width="2"/>
+          <text x="379" y="62" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--accent-red)">OUTPUT</text>
+          <text x="379" y="77" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-stroke)">Metrics</text>
+        </svg>
+        <div class="diagram-caption">FIG 1.1 // END-TO-END CLASSIFICATION WORKFLOW</div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label"><span>MODEL ACCURACY</span><span class="kpi-dot"></span></div>
+        <div class="kpi-value" id="kpiAccuracy">--%</div>
+        <div class="kpi-foot" id="kpiTargetNote">Target: --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label"><span>PROCESSED SAMPLES</span><span class="kpi-dot"></span></div>
+        <div class="kpi-value" id="kpiSamples">--</div>
+        <div class="kpi-foot" id="kpiSplitNote">Train / Test Split</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label"><span>ENSEMBLE TREES</span><span class="kpi-dot"></span></div>
+        <div class="kpi-value" id="kpiTrees">--</div>
+        <div class="kpi-foot" id="kpiDepthNote">Max Depth: --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label"><span>WEIGHTED F1-SCORE</span><span class="kpi-dot"></span></div>
+        <div class="kpi-value" id="kpiF1">--%</div>
+        <div class="kpi-foot" id="kpiFeaturesNote">Active Input Features</div>
+      </div>
+    </div>
+
+    <!-- MULTI-CHART VISUALIZATION GRID -->
+    <div class="charts-grid">
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Target Class Distribution</span>
+          <span class="chart-badge">PIE CHART</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartTargetPie"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Feature Importance Ranking (%)</span>
+          <span class="chart-badge">HORIZONTAL BAR</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartFeatureBar"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Medical Condition Breakdown</span>
+          <span class="chart-badge">BAR GRAPH</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartConditionBar"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Admission Type / Age Cohort</span>
+          <span class="chart-badge">DOUGHNUT &amp; DIST</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartAdmissionDoughnut"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 02: DATASET & PREPROCESSING -->
+  <!-- ===================================================================== -->
+  <section id="tab-data" class="tab-panel">
+    <div class="concept-card">
+      <div>
+        <span class="concept-tag">CONCEPT 02 // TASKS 1 &amp; 2</span>
+        <h2 class="concept-title">Feature Identification, Cleaning &amp; Label Encoding</h2>
+        <p class="concept-desc">
+          Raw healthcare records contain mixed data types, high-cardinality identifiers (patient names, doctors), and date strings. Preprocessing removes noise, engineers <strong>Length of Stay</strong> from admission/discharge dates, and converts text categories into integer codes for tree splitting.
+        </p>
+        <ul class="concept-bullets">
+          <li><strong>Input Matrix (X):</strong> Clinical &amp; billing predictors</li>
+          <li><strong>Target Vector (y):</strong> Discrete class label</li>
+          <li><strong>Date Engineering:</strong> Discharge − Admission days</li>
+          <li><strong>Pruning:</strong> Drops non-generalizable IDs</li>
+        </ul>
+      </div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 130" width="100%" height="130">
+          <rect x="10" y="20" width="115" height="90" rx="10" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+          <text x="67" y="45" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">RAW TABLE</text>
+          <text x="67" y="65" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">"Male" / "Female"</text>
+          <text x="67" y="80" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">Dates &amp; Names</text>
+          <text x="67" y="95" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--accent-red)">Duplicates/Nulls</text>
+
+          <line x1="125" y1="65" x2="155" y2="65" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+
+          <rect x="155" y="20" width="110" height="90" rx="10" fill="var(--svg-dark-box)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+          <text x="210" y="45" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-dark-text)">TRANSFORMER</text>
+          <text x="210" y="65" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#D4D4D8">Drop IDs</text>
+          <text x="210" y="80" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#D4D4D8">Stay Duration</text>
+          <text x="210" y="95" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--accent-red)">LabelEncoder()</text>
+
+          <line x1="265" y1="65" x2="295" y2="65" stroke="var(--accent-red)" stroke-width="2"/>
+
+          <rect x="295" y="20" width="115" height="90" rx="10" fill="var(--svg-card-bg)" stroke="var(--accent-red)" stroke-width="1.8"/>
+          <text x="352" y="45" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--accent-red)">TENSOR READY</text>
+          <text x="352" y="65" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-stroke)">X: Numeric Matrix</text>
+          <text x="352" y="82" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-stroke)">y: [0, 1, 2]</text>
+        </svg>
+        <div class="diagram-caption">FIG 2.1 // PREPROCESSING &amp; ENCODING PIPELINE</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="prepStatsGrid"></div>
+
+    <div class="card">
+      <div class="chart-card-header">
+        <span class="chart-title">Schema &amp; Variable Role Assignment (Input X vs Target y)</span>
+        <span class="chart-badge">TASK 1 AUDIT</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th>Unique Values</th>
+              <th>Sample Entry</th>
+              <th>Assigned ML Role</th>
+            </tr>
+          </thead>
+          <tbody id="schemaTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-card-header">
+        <span class="chart-title">Cleaned Dataset Preview (First 20 Records)</span>
+        <span class="chart-badge">TASK 2 VERIFIED</span>
+      </div>
+      <div class="table-wrap">
+        <table id="datasetPreviewTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 03: RANDOM FOREST & TRAIN-TEST SPLIT -->
+  <!-- ===================================================================== -->
+  <section id="tab-model" class="tab-panel">
+    <div class="concept-card">
+      <div>
+        <span class="concept-tag">CONCEPT 03 // TASKS 3 &amp; 4</span>
+        <h2 class="concept-title">Stratified Split &amp; Bootstrap Aggregation (Bagging)</h2>
+        <p class="concept-desc">
+          A <strong>Stratified Train/Test Split</strong> ensures both subsets preserve identical class proportions. During training, Random Forest builds <em>N</em> independent Decision Trees on bootstrapped data samples and random feature subsets, drastically reducing overfitting compared to a single tree.
+        </p>
+        <ul class="concept-bullets">
+          <li><strong>Stratification:</strong> Preserves class balance</li>
+          <li><strong>Bootstrap Sampling:</strong> Random row draws with replacement</li>
+          <li><strong>Gini Impurity:</strong> Optimal node split criterion</li>
+          <li><strong>Majority Voting:</strong> Ensemble consensus prediction</li>
+        </ul>
+      </div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 140" width="100%" height="140">
+          <rect x="145" y="6" width="130" height="28" rx="8" fill="var(--svg-dark-box)"/>
+          <text x="210" y="24" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-dark-text)">TRAINING SET (X_train)</text>
+
+          <line x1="210" y1="34" x2="70" y2="56" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+          <line x1="210" y1="34" x2="210" y2="56" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+          <line x1="210" y1="34" x2="350" y2="56" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+
+          <rect x="20" y="56" width="100" height="36" rx="8" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+          <text x="70" y="78" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">TREE #1</text>
+
+          <rect x="160" y="56" width="100" height="36" rx="8" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+          <text x="210" y="78" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">TREE #2</text>
+
+          <rect x="300" y="56" width="100" height="36" rx="8" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+          <text x="350" y="78" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">TREE #N</text>
+
+          <line x1="70" y1="92" x2="210" y2="110" stroke="var(--accent-red)" stroke-width="1.5"/>
+          <line x1="210" y1="92" x2="210" y2="110" stroke="var(--accent-red)" stroke-width="1.5"/>
+          <line x1="350" y1="92" x2="210" y2="110" stroke="var(--accent-red)" stroke-width="1.5"/>
+
+          <rect x="125" y="110" width="170" height="26" rx="13" fill="var(--accent-red)"/>
+          <text x="210" y="127" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="#FFF">MAJORITY VOTE CLASS</text>
+        </svg>
+        <div class="diagram-caption">FIG 3.1 // RANDOM FOREST BAGGING &amp; VOTING ARCHITECTURE</div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE HYPERPARAMETER STUDIO -->
+    <div class="card">
+      <div class="chart-card-header">
+        <span class="chart-title">Interactive Hyperparameter &amp; Train/Test Control Lab</span>
+        <span class="chart-badge">LIVE RETRAINING</span>
+      </div>
+      <form id="retrainForm" class="controls-grid">
+        <div class="field-group">
+          <label class="field-label" for="paramTarget">Target Variable (y)</label>
+          <select id="paramTarget" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="paramTestSize">Test Split Ratio</label>
+          <select id="paramTestSize" class="field-select">
+            <option value="0.2">20% Test / 80% Train</option>
+            <option value="0.25">25% Test / 75% Train</option>
+            <option value="0.3">30% Test / 70% Train</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="paramEstimators">Trees (n_estimators)</label>
+          <input type="number" id="paramEstimators" class="field-input" min="10" max="500" step="10" value="100" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="paramMaxDepth">Max Depth (0 = Unlimited)</label>
+          <input type="number" id="paramMaxDepth" class="field-input" min="0" max="50" step="1" value="12" />
+        </div>
+        <div class="field-group">
+          <button type="submit" class="btn btn-accent" style="width:100%; justify-content:center; padding:11px;">
+            ↻ RETRAIN RANDOM FOREST
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Train vs. Test Partition Split</span>
+          <span class="chart-badge">DOUGHNUT CHART</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartSplitDoughnut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Age Group Cohort Distribution</span>
+          <span class="chart-badge">HISTOGRAM BAR</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartAgeBar"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 04: EVALUATION & CONFUSION MATRIX -->
+  <!-- ===================================================================== -->
+  <section id="tab-eval" class="tab-panel">
+    <div class="concept-card">
+      <div>
+        <span class="concept-tag">CONCEPT 04 // TASKS 6 &amp; 7</span>
+        <h2 class="concept-title">Accuracy Score, Confusion Matrix &amp; Class Precision/Recall</h2>
+        <p class="concept-desc">
+          <strong>Accuracy</strong> measures the overall percentage of correct test predictions. The <strong>Confusion Matrix</strong> breaks down predictions into diagonal true positives versus off-diagonal misclassifications, revealing exactly which classes get confused.
+        </p>
+        <ul class="concept-bullets">
+          <li><strong>Accuracy:</strong> (Correct Predictions) / (Total Test Rows)</li>
+          <li><strong>Diagonal Cells:</strong> Exact class matches</li>
+          <li><strong>Precision:</strong> Exactness of positive predictions</li>
+          <li><strong>Recall:</strong> Sensitivity to actual class instances</li>
+        </ul>
+      </div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 135" width="100%" height="135">
+          <rect x="85" y="18" width="120" height="45" rx="6" fill="var(--accent-red-soft)" stroke="var(--accent-red)" stroke-width="1.6"/>
+          <text x="145" y="38" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--accent-red)">DIAGONAL [i, i]</text>
+          <text x="145" y="53" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-stroke)">Correct Predictions</text>
+
+          <rect x="215" y="18" width="120" height="45" rx="6" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+          <text x="275" y="38" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">OFF-DIAGONAL</text>
+          <text x="275" y="53" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">Type I / II Errors</text>
+
+          <rect x="85" y="72" width="120" height="45" rx="6" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+          <text x="145" y="92" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">OFF-DIAGONAL</text>
+          <text x="145" y="107" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">Misclassified</text>
+
+          <rect x="215" y="72" width="120" height="45" rx="6" fill="var(--accent-red-soft)" stroke="var(--accent-red)" stroke-width="1.6"/>
+          <text x="275" y="92" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--accent-red)">DIAGONAL [j, j]</text>
+          <text x="275" y="107" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-stroke)">Correct Predictions</text>
+        </svg>
+        <div class="diagram-caption">FIG 4.1 // CONFUSION MATRIX ANATOMY</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Confusion Matrix (Actual Rows × Predicted Cols)</span>
+          <span class="chart-badge">TASK 6 MATRIX</span>
+        </div>
+        <div class="table-wrap" id="confusionMatrixContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-card-header">
+          <span class="chart-title">Per-Class Precision, Recall &amp; F1-Score</span>
+          <span class="chart-badge">GROUPED BAR</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartClassMetricsBar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-card-header">
+        <span class="chart-title">Detailed Classification Report Table</span>
+        <span class="chart-badge">SCIKIT-LEARN METRICS</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target Class</th>
+              <th>Precision (%)</th>
+              <th>Recall (%)</th>
+              <th>F1-Score (%)</th>
+              <th>Test Support Count</th>
+            </tr>
+          </thead>
+          <tbody id="classReportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 05: PREDICTIONS & LIVE SIMULATOR -->
+  <!-- ===================================================================== -->
+  <section id="tab-predict" class="tab-panel">
+    <div class="concept-card">
+      <div>
+        <span class="concept-tag">CONCEPT 05 // TASK 5 INFERENCE</span>
+        <h2 class="concept-title">Test Set Inference &amp; Class Probability Calibration</h2>
+        <p class="concept-desc">
+          During inference (<code>model.predict</code> &amp; <code>predict_proba</code>), an unseen patient record traverses all decision trees simultaneously. Each leaf outputs class proportions, averaged across the forest to produce a calibrated confidence score.
+        </p>
+        <ul class="concept-bullets">
+          <li><strong>Unseen Data:</strong> Evaluated strictly on X_test</li>
+          <li><strong>Confidence (%):</strong> Mean class probability across trees</li>
+          <li><strong>Interactive Lab:</strong> Test custom patient scenarios live</li>
+          <li><strong>Exportable:</strong> Download full Excel/CSV/HTML reports</li>
+        </ul>
+      </div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 130" width="100%" height="130">
+          <rect x="12" y="36" width="105" height="58" rx="10" fill="var(--svg-card-bg)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+          <text x="64" y="61" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-stroke)">NEW RECORD</text>
+          <text x="64" y="77" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-muted)">x = [x1, x2...]</text>
+
+          <line x1="117" y1="65" x2="152" y2="65" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+
+          <rect x="152" y="28" width="120" height="74" rx="12" fill="var(--svg-dark-box)"/>
+          <text x="212" y="58" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--svg-dark-text)">predict_proba()</text>
+          <text x="212" y="76" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#D4D4D8">P(y=c | x)</text>
+
+          <line x1="272" y1="65" x2="304" y2="65" stroke="var(--accent-red)" stroke-width="2"/>
+
+          <rect x="304" y="36" width="104" height="58" rx="10" fill="var(--svg-card-bg)" stroke="var(--accent-red)" stroke-width="2"/>
+          <text x="356" y="61" text-anchor="middle" font-family="Space Mono" font-size="10" font-weight="bold" fill="var(--accent-red)">argmax(P)</text>
+          <text x="356" y="77" text-anchor="middle" font-family="Space Mono" font-size="9" fill="var(--svg-stroke)">Final Label</text>
+        </svg>
+        <div class="diagram-caption">FIG 5.1 // REAL-TIME PROBABILISTIC INFERENCE</div>
+      </div>
+    </div>
+
+    <!-- LIVE SINGLE-RECORD PREDICTOR -->
+    <div class="card">
+      <div class="chart-card-header">
+        <span class="chart-title">Live Patient / Record Inference Simulator</span>
+        <span class="chart-badge">INTERACTIVE PREDICTOR</span>
+      </div>
+      <form id="livePredictForm" class="controls-grid"></form>
+      <div id="livePredictOutput" style="margin-top:16px; display:none; padding:16px; border-radius:12px; background:var(--bg-canvas); border:1.5px solid var(--border-main);">
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--text-secondary);">PREDICTED TARGET CLASS</div>
+        <div style="font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--accent-red); margin:4px 0;" id="simPredLabel">--</div>
+        <div id="simProbBars" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- TEST SET PREDICTIONS TABLE -->
+    <div class="card">
+      <div class="chart-card-header">
+        <span class="chart-title">Testing Dataset Predictions Comparison (Actual vs. Predicted)</span>
+        <span class="chart-badge">TASK 5 &amp; 7 RESULTS</span>
+      </div>
+      <div class="table-wrap">
+        <table id="predictionsTable"></table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const CHARTS = {};
+  let LATEST_DATA = null;
+
+  // =========================================================================
+  // 1. LIVE CLOCK (WITH SECONDS) & DATE WIDGET
+  // =========================================================================
+  function updateLiveClock() {
+    const now = new Date();
+    let hours = now.getHours();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    const mins = String(now.getMinutes()).padStart(2, '0');
+    const secs = String(now.getSeconds()).padStart(2, '0');
+
+    document.getElementById('clockHoursMins').textContent = `${String(hours).padStart(2, '0')}:${mins}`;
+    document.getElementById('clockSeconds').textContent = `:${secs}`;
+    document.getElementById('clockAmPm').textContent = ampm;
+
+    const dateFormatted = now.toLocaleDateString('en-US', {
+      month: 'long',
+      day: '2-digit',
+      year: 'numeric'
+    }).toUpperCase();
+    document.getElementById('clockFullDate').textContent = dateFormatted;
+
+    const todayIdx = now.getDay();
+    document.querySelectorAll('#dayPillStrip .day-chip').forEach(chip => {
+      chip.classList.toggle('today', Number(chip.dataset.day) === todayIdx);
+    });
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+
+  // =========================================================================
+  // 2. LIGHT / DARK MODE SETTING (PERSISTENT + CHART RE-RENDERING)
+  // =========================================================================
+  function setTheme(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    localStorage.setItem('rf_nothing_theme', mode);
+    document.getElementById('btnThemeLight').classList.toggle('active', mode === 'light');
+    document.getElementById('btnThemeDark').classList.toggle('active', mode === 'dark');
+    if (LATEST_DATA) {
+      updateDashboard(LATEST_DATA);
+    }
+  }
+
+  // Restore saved theme on boot
+  const savedTheme = localStorage.getItem('rf_nothing_theme') || 'light';
+  setTheme(savedTheme);
+
+  function getThemeChartColors() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return {
+      text: isDark ? '#F4F4F5' : '#111113',
+      grid: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(17,17,19,0.08)',
+      border: isDark ? '#121215' : '#FFFFFF',
+      primaryBar: isDark ? '#E4E4E7' : '#111113',
+      accent: isDark ? '#FF2A32' : '#D71921',
+      palette: isDark
+        ? ['#E4E4E7', '#FF2A32', '#71717A', '#A1A1AA', '#3F3F46', '#F87171', '#52525B', '#D4D4D8']
+        : ['#111113', '#D71921', '#71717A', '#A1A1AA', '#27272A', '#EF4444', '#52525B', '#D4D4D8']
+    };
+  }
+
+  // =========================================================================
+  // 3. TAB SWITCHING & CHART RENDERING
+  // =========================================================================
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  function setLoading(isLoading) {
+    document.getElementById('loaderBar').style.display = isLoading ? 'block' : 'none';
+  }
+
+  function renderChart(id, type, labels, datasets, extraOptions = {}) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    if (CHARTS[id]) CHARTS[id].destroy();
+    const tc = getThemeChartColors();
+
+    const defaultScales = (type === 'bar') ? {
+      x: { ticks: { color: tc.text, font: { family: 'Space Mono', size: 11 } }, grid: { color: tc.grid } },
+      y: { ticks: { color: tc.text, font: { family: 'Space Mono', size: 11 } }, grid: { color: tc.grid } }
+    } : {};
+
+    CHARTS[id] = new Chart(ctx, {
+      type,
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { font: { family: 'Space Mono', size: 11 }, color: tc.text }
+          }
+        },
+        scales: defaultScales,
+        ...extraOptions
+      }
+    });
+  }
+
+  function updateDashboard(data) {
+    LATEST_DATA = data;
+    const tc = getThemeChartColors();
+
+    document.getElementById('activeDatasetLabel').textContent =
+      `DATASET: ${data.dataset_name.toUpperCase()} // TARGET: ${data.target_col.toUpperCase()}`;
+
+    // KPIs
+    document.getElementById('kpiAccuracy').textContent = `${data.metrics.accuracy}%`;
+    document.getElementById('kpiTargetNote').textContent = `Target Variable: ${data.target_col}`;
+    document.getElementById('kpiSamples').textContent = data.split_counts.total_samples.toLocaleString();
+    document.getElementById('kpiSplitNote').textContent =
+      `Train: ${data.split_counts.train_samples.toLocaleString()} | Test: ${data.split_counts.test_samples.toLocaleString()}`;
+    document.getElementById('kpiTrees').textContent = data.hyperparams.n_estimators;
+    document.getElementById('kpiDepthNote').textContent =
+      `Max Depth: ${data.hyperparams.max_depth > 0 ? data.hyperparams.max_depth : 'Unlimited'}`;
+    document.getElementById('kpiF1').textContent = `${data.metrics.f1_score}%`;
+    document.getElementById('kpiFeaturesNote').textContent =
+      `${data.features.total} Input Features (${data.features.numerical.length} Num, ${data.features.categorical.length} Cat)`;
+
+    // Overview Charts
+    renderChart('chartTargetPie', 'pie', data.target_distribution.labels, [{
+      data: data.target_distribution.values,
+      backgroundColor: tc.palette,
+      borderColor: tc.border,
+      borderWidth: 2
+    }]);
+
+    const topFeatures = data.feature_importances.slice(0, 10);
+    renderChart('chartFeatureBar', 'bar', topFeatures.map(f => f.feature), [{
+      label: 'Importance (%)',
+      data: topFeatures.map(f => f.importance),
+      backgroundColor: topFeatures.map((_, i) => i === 0 ? tc.accent : tc.primaryBar),
+      borderRadius: 6
+    }], {
+      indexAxis: 'y',
+      scales: {
+        x: { beginAtZero: true, ticks: { color: tc.text }, grid: { color: tc.grid } },
+        y: { ticks: { color: tc.text, font: { family: 'Space Mono', size: 10 } }, grid: { display: false } }
+      }
+    });
+
+    const condChart = data.secondary_charts.medical_condition || data.target_distribution;
+    renderChart('chartConditionBar', 'bar', condChart.labels, [{
+      label: 'Record Count',
+      data: condChart.values,
+      backgroundColor: tc.primaryBar,
+      hoverBackgroundColor: tc.accent,
+      borderRadius: 6
+    }]);
+
+    const admChart = data.secondary_charts.admission_type || data.secondary_charts.insurance_provider || data.target_distribution;
+    renderChart('chartAdmissionDoughnut', 'doughnut', admChart.labels, [{
+      data: admChart.values,
+      backgroundColor: tc.palette,
+      borderColor: tc.border,
+      borderWidth: 2
+    }]);
+
+    // Tab 02: Preprocessing Stats
+    const p = data.preprocessing;
+    document.getElementById('prepStatsGrid').innerHTML = `
+      <div class="card"><div class="kpi-label">RAW SHAPE</div><div class="kpi-value">${p.original_rows.toLocaleString()} × ${p.original_cols}</div><div class="kpi-foot">Original CSV Dimensions</div></div>
+      <div class="card"><div class="kpi-label">DUPLICATES / NULLS</div><div class="kpi-value">${p.duplicates_removed} / ${p.missing_before}</div><div class="kpi-foot">Cleaned &amp; Imputed</div></div>
+      <div class="card"><div class="kpi-label">ENGINEERED FEATURES</div><div class="kpi-value">${p.engineered_features.length}</div><div class="kpi-foot">${p.engineered_features.join(', ') || 'Standard Schema'}</div></div>
+      <div class="card"><div class="kpi-label">PRUNED IDENTIFIERS</div><div class="kpi-value">${p.dropped_high_cardinality.length}</div><div class="kpi-foot">High-cardinality IDs excluded</div></div>
+    `;
+
+    document.getElementById('schemaTableBody').innerHTML = data.schema_info.map(s => `
+      <tr>
+        <td><strong>${s.column}</strong></td>
+        <td><code>${s.dtype}</code></td>
+        <td>${s.unique_values.toLocaleString()}</td>
+        <td>${s.sample_value}</td>
+        <td><span class="status-pill ${s.role.includes('Target') ? 'pill-miss' : 'pill-match'}">${s.role}</span></td>
+      </tr>
+    `).join('');
+
+    if (data.dataset_preview.length > 0) {
+      const cols = Object.keys(data.dataset_preview[0]);
+      document.getElementById('datasetPreviewTable').innerHTML = `
+        <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${data.dataset_preview.map(row => `<tr>${cols.map(c => `<td>${row[c]}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      `;
+    }
+
+    // Tab 03: Hyperparameter Controls & Split Chart
+    const targetSel = document.getElementById('paramTarget');
+    targetSel.innerHTML = data.available_targets.map(t =>
+      `<option value="${t}" ${t === data.target_col ? 'selected' : ''}>${t}</option>`
+    ).join('');
+    document.getElementById('paramTestSize').value = String(data.hyperparams.test_size);
+    document.getElementById('paramEstimators').value = data.hyperparams.n_estimators;
+    document.getElementById('paramMaxDepth').value = data.hyperparams.max_depth;
+
+    renderChart('chartSplitDoughnut', 'doughnut', ['Training Set (X_train)', 'Testing Set (X_test)'], [{
+      data: [data.split_counts.train_samples, data.split_counts.test_samples],
+      backgroundColor: [tc.primaryBar, tc.accent],
+      borderColor: tc.border,
+      borderWidth: 2
+    }]);
+
+    const ageChart = data.secondary_charts.age_distribution || data.target_distribution;
+    renderChart('chartAgeBar', 'bar', ageChart.labels, [{
+      label: 'Patients / Records',
+      data: ageChart.values,
+      backgroundColor: tc.primaryBar,
+      borderRadius: 6
+    }]);
+
+    // Tab 04: Confusion Matrix & Per-Class Metrics
+    const classes = data.metrics.class_names;
+    const cm = data.metrics.confusion_matrix;
+    let cmHtml = `<table class="cm-table"><thead><tr><th>Actual \\ Predicted</th>${classes.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+    classes.forEach((cname, rIdx) => {
+      cmHtml += `<tr><th>${cname}</th>`;
+      cm[rIdx].forEach((val, cIdx) => {
+        cmHtml += `<td class="${rIdx === cIdx ? 'cm-diag' : ''}">${val.toLocaleString()}</td>`;
+      });
+      cmHtml += `</tr>`;
+    });
+    cmHtml += `</tbody></table>`;
+    document.getElementById('confusionMatrixContainer').innerHTML = cmHtml;
+
+    renderChart('chartClassMetricsBar', 'bar', data.metrics.per_class.map(c => c.class), [
+      { label: 'Precision (%)', data: data.metrics.per_class.map(c => c.precision), backgroundColor: tc.primaryBar },
+      { label: 'Recall (%)', data: data.metrics.per_class.map(c => c.recall), backgroundColor: tc.accent },
+      { label: 'F1-Score (%)', data: data.metrics.per_class.map(c => c.f1_score), backgroundColor: '#71717A' }
+    ], {
+      scales: {
+        x: { ticks: { color: tc.text }, grid: { color: tc.grid } },
+        y: { beginAtZero: true, max: 100, ticks: { color: tc.text }, grid: { color: tc.grid } }
+      }
+    });
+
+    document.getElementById('classReportTableBody').innerHTML = data.metrics.per_class.map(row => `
+      <tr>
+        <td><strong>${row.class}</strong></td>
+        <td>${row.precision}%</td>
+        <td>${row.recall}%</td>
+        <td><strong>${row.f1_score}%</strong></td>
+        <td>${row.support.toLocaleString()}</td>
+      </tr>
+    `).join('');
+
+    // Tab 05: Live Simulator Form & Test Predictions Table
+    const simForm = document.getElementById('livePredictForm');
+    simForm.innerHTML = data.form_fields.map(f => {
+      if (f.type === 'select') {
+        return `
+          <div class="field-group">
+            <label class="field-label">${f.name}</label>
+            <select name="${f.name}" class="field-select">
+              ${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+            </select>
+          </div>`;
+      }
+      return `
+        <div class="field-group">
+          <label class="field-label">${f.name}</label>
+          <input type="number" step="any" name="${f.name}" value="${f.default}" class="field-input" />
+        </div>`;
+    }).join('') + `
+      <div class="field-group">
+        <button type="submit" class="btn btn-accent" style="width:100%; justify-content:center; padding:11px;">
+          ▶ PREDICT OUTCOME
+        </button>
+      </div>`;
+
+    if (data.sample_predictions.length > 0) {
+      const pCols = Object.keys(data.sample_predictions[0]);
+      document.getElementById('predictionsTable').innerHTML = `
+        <thead><tr>${pCols.map(c => `<th>${c.toUpperCase()}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${data.sample_predictions.map(row => `
+            <tr>
+              ${pCols.map(c => {
+                if (c === 'match') {
+                  return `<td><span class="status-pill ${row.match ? 'pill-match' : 'pill-miss'}">${row.match ? 'MATCH' : 'MISS'}</span></td>`;
+                }
+                if (c === 'confidence') return `<td><strong>${row[c]}%</strong></td>`;
+                return `<td>${row[c]}</td>`;
+              }).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+  }
+
+  async function loadInitialState() {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/state');
+      const data = await res.json();
+      updateDashboard(data);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  document.getElementById('retrainForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const payload = {
+        target_col: document.getElementById('paramTarget').value,
+        test_size: parseFloat(document.getElementById('paramTestSize').value),
+        n_estimators: parseInt(document.getElementById('paramEstimators').value, 10),
+        max_depth: parseInt(document.getElementById('paramMaxDepth').value, 10),
+      };
+      const res = await fetch('/api/train', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      updateDashboard(data);
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  document.getElementById('csvUploadInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setLoading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.error) {
+        alert(data.error);
+      } else {
+        updateDashboard(data);
+      }
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  document.getElementById('livePredictForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = Object.fromEntries(fd.entries());
+    const res = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const out = await res.json();
+    const tc = getThemeChartColors();
+    const box = document.getElementById('livePredictOutput');
+    box.style.display = 'block';
+    document.getElementById('simPredLabel').textContent = `${out.prediction} (${out.confidence}% Confidence)`;
+    document.getElementById('simProbBars').innerHTML = out.probabilities.map(p => `
+      <div>
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px;">
+          <span>${p.class}</span><span>${p.probability}%</span>
+        </div>
+        <div style="height:8px; background:var(--border-light); border-radius:99px; overflow:hidden; margin-top:3px;">
+          <div style="width:${p.probability}%; height:100%; background:${p.class === out.prediction ? tc.accent : tc.primaryBar};"></div>
+        </div>
+      </div>
+    `).join('');
+  });
+
+  loadInitialState();
+</script>
+</body>
+</html>
